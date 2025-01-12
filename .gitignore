@@ -21,3 +21,7 @@ vim/view/
 
 weechat/logs/
 weechat/weechat.log
+
+.DS_Store
+.ropeproject
+
