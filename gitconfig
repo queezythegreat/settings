@@ -6,6 +6,7 @@
 #    ff = false      # Always create a merge commit
 
 
+# colors: normal, black, red, green, yellow, blue, magenta, cyan, white and default. The
 [color]
     ui = true
     branch = auto
@@ -13,21 +14,20 @@
     status = auto
 
 [color "branch"]
-    current = yellow reverse
-    local = yellow
-    remote = green
+    current = green reverse
+    local = green bold
+    remote = yellow bold
 
 [color "diff"]
     meta = yellow bold
     frag = magenta bold
     old = red bold
-    new = green bold
+    new = green
 
 [color "status"]
-    header = white
     added = green bold
-    changed = red bold
-    untracked = white bold
+    changed = yellow bold
+    untracked = black bold
 
 [giggle]
 	main-window-maximized = false
