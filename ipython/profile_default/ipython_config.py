@@ -174,7 +174,7 @@ c.TerminalIPythonApp.display_banner = False
 # Use colors for displaying information about objects. Because this information
 # is passed through a pager (like 'less'), and some pagers get confused with
 # color codes, this capability can be turned off.
-# c.TerminalInteractiveShell.color_info = True
+c.TerminalInteractiveShell.color_info = True
 
 # 
 # c.TerminalInteractiveShell.history_length = 10000
@@ -183,7 +183,8 @@ c.TerminalIPythonApp.display_banner = False
 # c.TerminalInteractiveShell.separate_in = '\n'
 
 # Set the color scheme (NoColor, Linux, or LightBG).
-c.TerminalInteractiveShell.colors = 'Linux'
+# c.TerminalInteractiveShell.colors = 'Linux'
+c.TerminalInteractiveShell.colors = 'LightBG'
 
 # Autoindent IPython code entered interactively.
 c.TerminalInteractiveShell.autoindent = True
