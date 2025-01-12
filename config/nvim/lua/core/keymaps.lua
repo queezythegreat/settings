@@ -5,8 +5,15 @@ local keymap = vim.keymap
 
 vim.cmd.cabbrev('Q', 'qa')
 
+-- Toggle highlighting of text search
+vim.keymap.set('n', '<leader>h', ':let &hls=!&hls<CR>')
+
+keymap.set('n', '<leader>lg', ':lua _LAZYGIT_TOGGLE()<CR>')
+keymap.set('n', '<leader>ip', ':lua _PYTHON_TOGGLE()<CR>')
+
 -- Tab Management
 vim.cmd.cabbrev('t', 'tabnew')
+vim.cmd.cabbrev('tpl', 'tabnew ~/.config/nvim/lua/plugins/<CR>')
 
 keymap.set('n', '<C-N>', ':tabnext<CR>')
 keymap.set('n', '<C-P>', ':tabprev<CR>')
@@ -108,11 +115,14 @@ keymap.set("n", "<leader>ef", ":NvimTreeFindFile<CR>") -- find file in file expl
 keymap.set('n', '<leader>ff', require('telescope.builtin').find_files, {})
 keymap.set('n', '<leader>fg', require('telescope.builtin').live_grep, {})
 keymap.set('n', '<leader>fb', require('telescope.builtin').buffers, {})
-keymap.set('n', '<leader>fh', require('telescope.builtin').help_tags, {})
+-- keymap.set('n', '<leader>fh', require('telescope.builtin').help_tags, {})
+keymap.set('n', '<leader>fh', ':Telescope harpoon marks<CR>')
 keymap.set('n', '<leader>fs', require('telescope.builtin').current_buffer_fuzzy_find, {})
 keymap.set('n', '<leader>fo', require('telescope.builtin').lsp_document_symbols, {})
 keymap.set('n', '<leader>fi', require('telescope.builtin').lsp_incoming_calls, {})
 keymap.set('n', '<leader>fm', function() require('telescope.builtin').treesitter({default_text=":method:"}) end)
+keymap.set('n', '<leader>fv', function() require('telescope.builtin').find_files({ cwd='~/.config/nvim/'}) end, {})
+keymap.set('n', '<leader>hi', function() require('telescope.builtin').highlights() end, {})
 
 -- Git-blame
 keymap.set("n", "<leader>gb", ":GitBlameToggle<CR>") -- toggle git blame
@@ -134,7 +144,10 @@ keymap.set("n", "<leader>h9", function() require("harpoon.ui").nav_file(9) end)
 keymap.set("n", "<leader>xr", ":call VrcQuery()<CR>") -- Run REST query
 
 -- LSP
-keymap.set('n', '<leader>gg', '<cmd>lua vim.lsp.buf.hover()<CR>')
+-- keymap.set('n', '<leader>gg', '<cmd>lua vim.lsp.buf.hover()<CR>')
+keymap.set('n', 'H', '<C-o>')
+keymap.set('n', 'L', '<cmd>lua vim.lsp.buf.definition()<CR>')
+
 keymap.set('n', '<leader>gd', '<cmd>lua vim.lsp.buf.definition()<CR>')
 keymap.set('n', '<leader>gD', '<cmd>lua vim.lsp.buf.declaration()<CR>')
 keymap.set('n', '<leader>gi', '<cmd>lua vim.lsp.buf.implementation()<CR>')
@@ -145,9 +158,11 @@ keymap.set('n', '<leader>rr', '<cmd>lua vim.lsp.buf.rename()<CR>')
 keymap.set('n', '<leader>gf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>')
 keymap.set('v', '<leader>gf', '<cmd>lua vim.lsp.buf.format({async = true})<CR>')
 keymap.set('n', '<leader>ga', '<cmd>lua vim.lsp.buf.code_action()<CR>')
-keymap.set('n', '<leader>gl', '<cmd>lua vim.diagnostic.open_float()<CR>')
+
+keymap.set('n', '<leader>gg', '<cmd>lua vim.diagnostic.open_float()<CR>')
 keymap.set('n', '<leader>gp', '<cmd>lua vim.diagnostic.goto_prev()<CR>')
 keymap.set('n', '<leader>gn', '<cmd>lua vim.diagnostic.goto_next()<CR>')
+
 keymap.set('n', '<leader>tr', '<cmd>lua vim.lsp.buf.document_symbol()<CR>')
 keymap.set('i', '<C-Space>', '<cmd>lua vim.lsp.buf.completion()<CR>')
 

@@ -3,6 +3,7 @@ return {
     config = {
 
     },
+    lazy = false,
     keys = {
         { 'K', '<cmd>Lspsaga hover_doc<CR>', desc = 'LSP Saga Hover Doc'},
     },

@@ -27,3 +27,8 @@ require("lazy").setup("plugins", {
 require("core.options")
 require("core.keymaps")
 require("core.highlighted_folds")
+
+if vim.fn.argc(-1) == 0 then
+  vim.cmd("NvimTreeOpen")
+end
+

@@ -1,5 +1,6 @@
 local opt = vim.opt
 
+
 ----------------------------
 -- 
 ----------------------------
@@ -11,8 +12,9 @@ opt.sessionoptions = 'blank,buffers,curdir,folds,globals,localoptions,options,re
 opt.clipboard = 'unnamed'  -- Yank/Paste globally
 opt.encoding = 'utf-8'                -- The encoding displayed.
 opt.fileencoding = 'utf-8'            -- The encoding written to file.
-opt.mouse = 'nicr'
-opt.timeoutlen = 400
+opt.mouse = 'ni'                      -- Enable mouse (in normal and insert modes)
+opt.timeoutlen = 600
+opt.colorcolumn = '121'
 
 
 
@@ -35,7 +37,6 @@ opt.incsearch = true                 -- Incremental search
 opt.ignorecase = true                -- Ignore case in searches
 opt.smartcase = true                 -- Disables ignorecase if uppercase characters appear in search term
 opt.hls = false                      -- Disables highlighting search results...
-vim.keymap.set('n', '<leader>h', ':let &hls=!&hls<CR>')
 
 
 -----------------------------------

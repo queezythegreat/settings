@@ -38,6 +38,7 @@ return {
         'quick_lint_js',
         'yamlls',
         'pyright',
+        'pylsp',
       }
     })
 
@@ -83,6 +84,63 @@ return {
           },
         },
       },
+    }
+
+    lspconfig.pylsp.setup{
+        settings = {
+            pylsp = {
+                plugins = {
+                    pycodestyle = {
+                        enabled = true,
+                        ignore = {
+                            'W391',
+                            'E226',  -- No spaces around operator
+                            'E241',  -- Too many spaces after comman (,)
+                        },
+                        maxLineLength = 120
+                    },
+                    black = { enabled = false }, -- black doesn't use executable
+                    flake8 = {
+                        enabled = false,
+                        ignore = { "BLK100", "E1", "E2", "E3", "E5", "I", "W291" },
+                        executable = ".venv/bin/flake8",
+                    },
+                    jedi = { environment = ".venv/bin/python" },
+                    mccabe = { enabled = false },
+                    mypy = {
+                        enabled = true,
+                        strict = false,
+                        live_mode = true,
+
+                        dmpy = false,
+                        dmpy_status_file = ".dmypy.json",
+
+                        report_progress = true,
+
+                        overrides = {
+                            "--ignore-missing-imports",
+                            "--enable-incomplete-feature=Unpack",
+                        },
+                    }, -- mypy does not use executable
+                    pydocstyle = { enabled = false, },
+                    pyflakes = { enabled = false },
+                    pylint = { enabled = false },
+                    rope_autoimport = { enabled = true },
+                    yapf = { enabled = false },
+                    ruff = {enabled = true },
+                }
+            }
+        }
+    }
+
+    lspconfig.pyright.setup{
+      settings = {
+        python = {
+          analysis = {
+            typeCheckingMode = "off"
+          }
+        }
+      }
     }
 
     -- Globally configure all LSP floating preview popups (like hover, signature help, etc)
