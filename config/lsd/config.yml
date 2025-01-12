@@ -15,6 +15,7 @@ blocks:
   - group
   - size
   - date
+  - git
   - name
 
 # == Color ==
@@ -28,7 +29,7 @@ color:
   # When "classic" is set, this is set to "no-color".
   # Possible values: default, custom
   # When "custom" is set, lsd will look in the config directory for `colors.yaml`.
-  theme: default
+  theme: custom
 
 # == Date ==
 # This specifies the date format for the date column. The freeform format
@@ -107,7 +108,7 @@ sorting:
   # Whether to group directories together and where.
   # When "classic" is set, this is set to "none".
   # Possible values: first, last, none
-  dir-grouping: none
+  dir-grouping: first
 
 # == No Symlink ==
 # Whether to omit showing symlink targets
@@ -136,7 +137,7 @@ header: false
 # == Literal ==
 # Whether to show quotes on filenames.
 # Possible values: false, true
-literal: false
+literal: true
 
 # == Truncate owner ==
 # How to truncate the username and group names for a file if they exceed a certain

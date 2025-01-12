@@ -1,0 +1,38 @@
+user: dark_grey
+group: dark_grey
+permission:
+  read: dark_grey
+  write: dark_grey
+  exec: dark_grey
+  exec-sticky: dark_red
+  no-access: 245
+  octal: 6
+  acl: dark_cyan
+  context: cyan
+date:
+  hour-old: dark_green
+  day-old: green
+  older: dark_grey
+size:
+  none: 245
+  small: dark_grey
+  medium: dark_yellow
+  large: dark_red
+inode:
+  valid: dark_green
+  invalid: dark_red
+links:
+  valid: dark_green
+  invalid: dark_red
+tree-edge: 245
+git-status:
+  default: 245
+  unmodified: 245
+  ignored: 245
+  new-in-index: dark_green
+  new-in-workdir: dark_green
+  typechange: dark_yellow
+  deleted: dark_red
+  renamed: dark_green
+  modified: dark_yellow
+  conflicted: dark_red
