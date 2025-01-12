@@ -271,6 +271,11 @@ if [ -z "${WINDIR}" ]; then
     }
 fi
 
+if type nvim &> /dev/null; then
+    alias vim='nvim -p'
+    alias nvim='nvim -p'
+fi
+
 
 function infinity {
     while true; do
@@ -306,3 +311,9 @@ fi
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+autoload -U +X bashcompinit && bashcompinit
+
+[[ $commands[mc] ]] && complete -o nospace -C /opt/homebrew/bin/mc mc
+[[ $commands[kubectl] ]] && source <(kubectl completion zsh)
+[[ $commands[telepresence] ]] && source <(telepresence completion zsh)
