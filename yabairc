@@ -1,0 +1,75 @@
+#!/usr/bin/env sh
+#
+sudo yabai --load-sa
+yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
+
+yabai -m config layout bsp
+
+yabai -m config window_placement second_child
+
+yabai -m config top_padding    20
+yabai -m config bottom_padding 20
+yabai -m config left_padding   20
+yabai -m config right_padding  20
+yabai -m config window_gap     25
+
+yabai -m config window_opacity on
+yabai -m config active_window_opacity 1.0
+yabai -m config normal_window_opacity 0.95
+
+yabai -m config auto_balance off
+yabai -m config split_ratio 0.6
+
+yabai -m config focus_follows_mouse off
+yabai -m config mouse_follows_focus off
+
+
+yabai -m config --space 5 layout float
+
+# Social
+yabai -m rule --add app="^(Mail)$" space=6
+yabai -m rule --add app="^(Microsoft Teams)$" space=7
+yabai -m rule --add app="^(Microsoft Teams)$" title!="^(Activity|Chat|Teams and Channels|Calendar|Calls|OneDrive|Planner|Calamari) " manage=off
+yabai -m rule --add app="^(Messages)$" space=8
+yabai -m rule --add app="^(Fantastical)$" space=9
+yabai -m rule --add app="^(Music)$" space=9
+
+# Web browsers
+# yabai -m rule --add app="^Google Chrome|Firefox|Safari$" space=6
+
+
+# Jetbrains apps
+# apps="^(IntelliJ IDEA|WebStorm|RubyMine|PyCharm|DataGrip)$"
+# yabai -m rule --add app="${apps}" space=8
+
+# Terminal
+# yabai -m rule --add app="^(iTerm2)$" space=7
+
+
+yabai -m rule --add app="^IntelliJ IDEA$" title="Rename" manage=off
+
+yabai -m rule --add app="^WireGuard$" manage=off
+yabai -m rule --add app="^VLC$" manage=off
+yabai -m rule --add app="^System Settings$" manage=off
+yabai -m rule --add app="^Finder$" manage=off
+yabai -m rule --add app="^Activity Monitor$" manage=off
+yabai -m rule --add app="^Alfred Preferences" manage=off
+yabai -m rule --add app="^Authenticator" manage=off
+yabai -m rule --add app="^CleanShot X" manage=off
+
+yabai -m rule --add app="^DBeaver" title!="^DBeaver" manage=off
+
+yabai -m rule --add app="^Affinity Designer$" title="^New Document$" manage=off grid=5:4:1:1:2:3
+yabai -m rule --add app="^IntelliJ IDEA$" title="^Settings$" manage=off grid=5:4:1:1:2:3
+
+
+yabai -m rule --add app="^iTerm2$" title="^nvim ~/.skhdrc$" manage=off
+yabai -m rule --add app="^kitty$" title="^~$" manage=off
+# CUSTOM RULES ABOVE
+
+# Apply all defined rules on currently open windows
+yabai -m rule --apply
+
+
+#borders active_color=0xaae1e3e4 inactive_color=0x55494d64 width=8.0 &
+borders active_color=0xff4bad65 inactive_color=0x55494d64 width=8.0 &

@@ -1,0 +1,232 @@
+# Reload yabai
+ctrl + alt + cmd - r: yabai --restart-service
+ctrl + alt + cmd - s: skhd  --restart-service
+ctrl + alt + cmd - e: yabai-rule-exception && yabai -m window --toggle float
+
+
+
+# ============================================================================ #
+# Windows - Navigation
+# ============================================================================ #
+ctrl - h:    yabai -m window --focus west || ((yabai -m display --focus prev || yabai -m display --focus last) && yabai -m window --focus last)
+ctrl - left: yabai -m window --focus west || ((yabai -m display --focus prev || yabai -m display --focus last) && yabai -m window --focus last)
+
+ctrl - j:    yabai -m window --focus south
+ctrl - down: yabai -m window --focus south
+
+ctrl - k:  yabai -m window --focus north
+ctrl - up: yabai -m window --focus north
+
+ctrl - l:     yabai -m window --focus east || ((yabai -m display --focus next || yabai -m display --focus first) && yabai -m window --focus first)
+ctrl - right: yabai -m window --focus east || ((yabai -m display --focus next || yabai -m display --focus first) && yabai -m window --focus first)
+
+#ctrl + tab: yabai -m window --focus last
+
+# ============================================================================ #
+# Windows - Swap
+# ============================================================================ #
+ctrl + shift - h:    WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap west  || $((yabai -m window --display west && yabai -m display --focus west && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display last && yabai -m display --focus last && yabai -m window --focus ${WIN_ID}))
+ctrl + shift - left: WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap west  || $((yabai -m window --display west && yabai -m display --focus west && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display last && yabai -m display --focus last && yabai -m window --focus ${WIN_ID}))
+
+ctrl + shift - j:    yabai -m window --swap south
+ctrl + shift - down: yabai -m window --swap south
+
+ctrl + shift - k:  yabai -m window --swap north
+ctrl + shift - up: yabai -m window --swap north
+
+ctrl + shift - l:    WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap east  || $((yabai -m window --display east && yabai -m display --focus east && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display first && yabai -m display --focus first && yabai -m window --focus ${WIN_ID}))
+ctrl + shift - right: WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap east  || $((yabai -m window --display east && yabai -m display --focus east && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display first && yabai -m display --focus first && yabai -m window --focus ${WIN_ID}))
+
+
+
+# ============================================================================ #
+# Windows - Move and Split
+# ============================================================================ #
+ctrl + alt - h:    yabai -m window --warp west
+ctrl + alt - left: yabai -m window --warp west
+
+ctrl + alt - j:    yabai -m window --warp south
+ctrl + alt - down: yabai -m window --warp south
+
+ctrl + alt - k:    yabai -m window --warp north
+ctrl + alt - up:   yabai -m window --warp north
+
+ctrl + alt - l:     yabai -m window --warp east
+ctrl + alt - right: yabai -m window --warp east
+
+# ============================================================================ #
+# Window - Resize
+# ============================================================================ #
+ctrl + alt + shift - h:    yabai -m window west  --resize right:-40:0 2> /dev/null || yabai -m window --resize right:-40:0
+ctrl + alt + shift - left: yabai -m window west  --resize right:-40:0 2> /dev/null || yabai -m window --resize right:-40:0
+
+ctrl + alt + shift - j:    yabai -m window north --resize bottom:0:40 2> /dev/null || yabai -m window --resize bottom:0:40
+ctrl + alt + shift - down: yabai -m window north --resize bottom:0:40 2> /dev/null || yabai -m window --resize bottom:0:40
+
+ctrl + alt + shift - k: yabai -m window south --resize top:0:-40   2> /dev/null || yabai -m window --resize top:0:-40
+ctrl + alt + shift - up: yabai -m window south --resize top:0:-40   2> /dev/null || yabai -m window --resize top:0:-40
+
+ctrl + alt + shift - l:     yabai -m window east  --resize left:40:0   2> /dev/null || yabai -m window --resize left:40:0
+ctrl + alt + shift - right: yabai -m window east  --resize left:40:0   2> /dev/null || yabai -m window --resize left:40:0
+
+
+
+# ============================================================================ #
+# Windows - Fullscreen
+# ============================================================================ #
+ctrl + alt - space: yabai -m window --toggle float 
+ctrl + cmd - space: yabai -m window --toggle zoom-fullscreen
+
+ctrl + cmd - p: yabai -m window --toggle sticky --toggle pip --toggle border
+#ctrl + cmd - p: yabai -m window --toggle sticky;\
+#               yabai -m window --toggle border; \
+#               yabai -m window --grid 4:4:4:4:0:0
+
+
+
+
+# ============================================================================ #
+# Spaces - Navigation (current display)
+# ============================================================================ #
+ctrl + cmd - h:     if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then yabai -m space --focus prev; fi
+ctrl + cmd - left:     if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then yabai -m space --focus prev; fi
+
+ctrl + cmd - l:     if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then yabai -m space --focus next; fi
+ctrl + cmd - right:     if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then yabai -m space --focus next; fi
+
+ctrl + cmd - tab: yabai -m space --focus recent
+
+# ============================================================================ #
+# Space - Switch
+# ============================================================================ #
+# Broswer Worksapce
+ctrl - 1 : yabai -m space --focus 1
+ctrl - b : yabai -m space --focus 1
+# Terminal Worksapce
+ctrl - 2 : yabai -m space --focus 2
+ctrl - t : yabai -m space --focus 2
+# Notes Worksapce
+ctrl - 3 : yabai -m space --focus 3
+ctrl - q : yabai -m space --focus 3
+# Other Worksapce
+ctrl - 4 : yabai -m space --focus 4
+ctrl - o : yabai -m space --focus 4
+# Flaot Worksapce
+ctrl - 5 : yabai -m space --focus 5
+ctrl - f : yabai -m space --focus 5
+
+ctrl - 6 : yabai -m space --focus 6
+# Messaging Worksapce
+ctrl - 7 : yabai -m space --focus 7
+ctrl - m : yabai -m space --focus 7
+# Messaging Worksapce
+ctrl - 8 : yabai -m space --focus 8
+ctrl - s : yabai -m space --focus 8
+
+ctrl - 9 : yabai -m space --focus 9
+ctrl - 0 : yabai -m space --focus 10
+
+
+
+
+# ============================================================================ #
+# Display - Navigation
+# ============================================================================ #
+ctrl + alt + cmd - h:    yabai -m display --focus prev || yabai -m display --focus last
+ctrl + alt + cmd - left: yabai -m display --focus prev || yabai -m display --focus last
+
+ctrl + alt + cmd - l:     yabai -m display --focus next || yabai -m display --focus first
+ctrl + alt + cmd - right: yabai -m display --focus next || yabai -m display --focus first
+
+
+
+# Move window between displays
+ctrl + alt + cmd + shift - h: yabai -m window --dispaly prev; yabai -m display --focus prev
+ctrl + alt + cmd + shift - l: yabai -m window --display next; yabai -m display --focus next
+
+#Move window between space on current display
+shift + ctrl + cmd - h: if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --space prev; yabai -m space --focus prev; yabai -m window --focus ${WIN_ID}; fi
+shift + ctrl + cmd - l: if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then  WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --space next; yabai -m space --focus next; yabai -m window --focus ${WIN_ID}; fi
+
+# ============================================================================ #
+# Window - Move (and switch to a space)
+# ============================================================================ #
+# Just move
+# Browser Worksapce
+ctrl + shift - 1 : yabai -m window --space  1
+ctrl + shift - b : yabai -m window --space  1
+# Terminal Worksapce
+ctrl + shift - 2 : yabai -m window --space  2
+ctrl + shift - t : yabai -m window --space  2
+# Notes Worksapce
+ctrl + shift - 3 : yabai -m window --space  3
+ctrl + shift - q : yabai -m window --space  3
+# Other Worksapce
+ctrl + shift - 4 : yabai -m window --space  4
+ctrl + shift - o : yabai -m window --space  4
+# Float Worksapce
+ctrl + shift - 5 : yabai -m window --space  5
+ctrl + shift - f : yabai -m window --space  5
+
+ctrl + shift - 6 : yabai -m window --space  6
+# Messaging Worksapce
+ctrl + shift - 7 : yabai -m window --space  7
+ctrl + shift - m : yabai -m window --space  7
+# SMS Worksapce
+ctrl + shift - 8 : yabai -m window --space  8
+ctrl + shift - s : yabai -m window --space  8
+
+ctrl + shift - 9 : yabai -m window --space  9
+ctrl + shift - 0 : yabai -m window --space  10
+
+# Move and refocus
+# Browser Worksapce
+ctrl + cmd + shift - 1 : yabai -m window --space  1; yabai -m space --focus 1
+ctrl + cmd + shift - b : yabai -m window --space  1; yabai -m space --focus 1
+# Terminal Worksapce
+ctrl + cmd + shift - 2 : yabai -m window --space  2; yabai -m space --focus 2
+ctrl + cmd + shift - t : yabai -m window --space  2; yabai -m space --focus 2
+# Notes Worksapce
+ctrl + cmd + shift - 3 : yabai -m window --space  3; yabai -m space --focus 3
+ctrl + cmd + shift - q : yabai -m window --space  3; yabai -m space --focus 3
+# Other Worksapce
+ctrl + cmd + shift - 4 : yabai -m window --space  4; yabai -m space --focus 4
+ctrl + cmd + shift - o : yabai -m window --space  4; yabai -m space --focus 4
+
+# Flaot Worksapce
+ctrl + cmd + shift - 5 : yabai -m window --space  5; yabai -m space --focus 5
+ctrl + cmd + shift - f : yabai -m window --space  5; yabai -m space --focus 5
+
+ctrl + cmd + shift - 6 : yabai -m window --space  6; yabai -m space --focus 6
+# Messaging Worksapce
+ctrl + cmd + shift - 7 : yabai -m window --space  7; yabai -m space --focus 7
+ctrl + cmd + shift - m : yabai -m window --space  7; yabai -m space --focus 7
+# SMS Worksapce
+ctrl + cmd + shift - 8 : yabai -m window --space  8; yabai -m space --focus 8
+ctrl + cmd + shift - s : yabai -m window --space  8; yabai -m space --focus 8
+
+ctrl + cmd + shift - 9 : yabai -m window --space  9; yabai -m space --focus 9
+ctrl + cmd + shift - 0 : yabai -m window --space  10; yabai -m space --focus 10
+
+
+
+ctrl + alt + cmd - space: yabai -m window --toggle float --grid 1:4:1:2:2:1
+# ctrl - space: yabai -m window --toggle float --grid 1:4:1:2:2:1
+# <rows>:<cols>:<start-x>:<start-y>:<width>:<height>
+ctrl - space: yabai -m window --toggle float --grid 300:300:1:1:298:298
+
+# Application Shortcuts
+ctrl + shift - space : yabai -m space --layout "$(yabai -m query --spaces --space | jq -r 'if .type == "bsp" then "stack" else "bsp" end')"
+
+
+#ctrl + cmd + option - m: osascript -e 'tell application "Microsoft Teams" to keystroke "m" using {command down, shift down}'
+
+#cmd + fn - f : open ~
+#cmd + fn - t : open -na /Applications/Alacritty.app
+#cmd + fn - s : open "x-apple.systempreferences:"
+#cmd + fn - a : open -a "About This Mac"
+#cmd + fn - c : open -na /Applications/Google\ Chrome.app
+#cmd + fn - v : open -na /Applications/Visual\ Studio\ Code.app
+#cmd + fn - l : open -na /Applications/Slack.app
+#cmd + fn - m : open -na /Applications/Spotify.app
+#cmd + fn - g : open -na /Applications/Signal.app
