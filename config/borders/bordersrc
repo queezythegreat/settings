@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+options=(
+    active_color=0xff4bad65
+    inactive_color=0x55494d64 
+	width=8.0
+    ax_focus=on
+)
+
+borders "${options[@]}"
