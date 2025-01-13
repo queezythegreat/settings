@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+
+import sys
+import os
+import json
+
+from subprocess import Popen, PIPE
+
+
+YABAI_QUERY_COMMAND = "yabai -m query --windows | jq 'map(select(.[\"has-focus\"] == true)) | .[0]'"
+YABAI_RULE_TEMPLATE = 'yabai -m rule --add app="^%s$" title="^%s$" manage=off'
+YABAI_CONFIG_MARKER = '# CUSTOM RULES ABOVE'
+YABAI_CONFIG_PATH = '~/.yabairc'
+#YABAI_CONFIG_PATH = '~/dev/test'
+
+
+def main():
+    cmd = Popen(YABAI_QUERY_COMMAND, shell=True, stdout=PIPE, stderr=PIPE)
+    stdout, _stderr = cmd.communicate()
+
+    window = json.loads(stdout)
+    window_app = window['app']
+    window_title = window['title']
+
+    rule = YABAI_RULE_TEMPLATE % (window_app, window_title)
+
+    with open(os.path.expanduser(YABAI_CONFIG_PATH), 'r+') as f:
+        config = f.read()
+
+        config_updated = config.replace(YABAI_CONFIG_MARKER, '%s\n%s' % (rule, YABAI_CONFIG_MARKER))
+
+        f.seek(0)
+        f.write(config_updated)
+        f.truncate()
+
+
+if __name__ == '__main__':
+    main()
