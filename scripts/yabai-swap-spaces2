@@ -1,0 +1,115 @@
+#!/bin/bash
+
+# Check if direction argument is provided
+if [ $# -eq 0 ]; then
+    echo "Usage: $0 [left|right]"
+    exit 1
+fi
+
+direction=$1
+
+# Get current space and display info
+current_space=$(yabai -m query --spaces --space | jq '.index')
+current_display=$(yabai -m query --spaces --space | jq '.display')
+
+# Get all displays ordered by index
+displays=$(yabai -m query --displays | jq 'sort_by(.index) | .[].index')
+total_displays=$(yabai -m query --displays | jq 'length')
+
+# Convert displays to array for easier handling
+display_array=($displays)
+
+# Find current display position in the array
+current_display_pos=0
+for i in "${!display_array[@]}"; do
+    if [ "${display_array[$i]}" -eq "$current_display" ]; then
+        current_display_pos=$i
+        break
+    fi
+done
+
+# Calculate target display with wrapping
+if [ "$direction" = "right" ]; then
+    if [ $current_display_pos -eq $((total_displays - 1)) ]; then
+        target_display_pos=0
+    else
+        target_display_pos=$((current_display_pos + 1))
+    fi
+elif [ "$direction" = "left" ]; then
+    if [ $current_display_pos -eq 0 ]; then
+        target_display_pos=$((total_displays - 1))
+    else
+        target_display_pos=$((current_display_pos - 1))
+    fi
+else
+    echo "Invalid direction. Use 'left' or 'right'"
+    exit 1
+fi
+
+target_display=${display_array[$target_display_pos]}
+
+# Get the currently focused space on the target display
+target_space=$(yabai -m query --spaces --display $target_display | jq '.[] | select(.["is-visible"] == true) | .index')
+
+echo "Swapping contents between space $current_space (display $current_display) and space $target_space (display $target_display)"
+
+# Get all windows from both spaces
+current_windows=$(yabai -m query --windows --space $current_space | jq -r '.[] | select(.id != null) | .id')
+target_windows=$(yabai -m query --windows --space $target_space | jq -r '.[] | select(.id != null) | .id')
+
+echo "Space $current_space has $(echo "$current_windows" | wc -w | tr -d ' ') windows"
+echo "Space $target_space has $(echo "$target_windows" | wc -w | tr -d ' ') windows"
+
+# Create a temporary space on the current display for staging
+echo "Creating temporary space on display $current_display..."
+yabai -m space --create
+# Get the highest space index across all displays as our temp space
+temp_space=$(yabai -m query --spaces | jq 'max_by(.index) | .index')
+echo "Created temporary space $temp_space"
+
+# Verify temp space is different from our working spaces
+if [ $temp_space -eq $current_space ] || [ $temp_space -eq $target_space ]; then
+    echo "ERROR: Temporary space conflicts with working spaces!"
+    exit 1
+fi
+
+# Move windows step by step with staging
+echo "Step 1: Moving current space windows to temp space..."
+if [ -n "$current_windows" ]; then
+    for window_id in $current_windows; do
+        if [ -n "$window_id" ] && [ "$window_id" != "null" ]; then
+            yabai -m window $window_id --space $temp_space 2>/dev/null
+            echo "  Moved window $window_id to temp space $temp_space"
+        fi
+    done
+fi
+
+echo "Step 2: Moving target space windows to current space..."
+if [ -n "$target_windows" ]; then
+    for window_id in $target_windows; do
+        if [ -n "$window_id" ] && [ "$window_id" != "null" ]; then
+            yabai -m window $window_id --space $current_space 2>/dev/null
+            echo "  Moved window $window_id to space $current_space"
+        fi
+    done
+fi
+
+echo "Step 3: Moving temp space windows to target space..."
+temp_windows=$(yabai -m query --windows --space $temp_space | jq -r '.[] | select(.id != null) | .id')
+if [ -n "$temp_windows" ]; then
+    for window_id in $temp_windows; do
+        if [ -n "$window_id" ] && [ "$window_id" != "null" ]; then
+            yabai -m window $window_id --space $target_space 2>/dev/null
+            echo "  Moved window $window_id to space $target_space"
+        fi
+    done
+fi
+
+echo "Step 4: Cleaning up temporary space..."
+yabai -m space $temp_space --destroy 2>/dev/null
+
+echo "Step 5: Focusing target space..."
+yabai -m space --focus $target_space 2>/dev/null
+
+echo "Swap complete!"
+

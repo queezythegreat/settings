@@ -1,0 +1,38 @@
+#!/bin/bash
+
+echo "Resetting all window layers to normal..."
+
+# Get all visible windows across all spaces
+windows=$(yabai -m query --windows | jq -r '.[] | select(.["is-visible"] == true and .["is-minimized"] == false) | .id')
+
+total_windows=$(echo "$windows" | wc -w | tr -d ' ')
+echo "Found $total_windows visible windows to reset"
+
+# Counter for progress
+count=0
+
+# Reset each window's layer to normal
+for window_id in $windows; do
+    if [ -n "$window_id" ] && [ "$window_id" != "null" ]; then
+        count=$((count + 1))
+        
+        # Get window info for debugging
+        window_info=$(yabai -m query --windows --window $window_id)
+        app_name=$(echo "$window_info" | jq -r '.app')
+        title=$(echo "$window_info" | jq -r '.title' | cut -c1-30)
+        
+        echo "[$count/$total_windows] Resetting: $app_name - $title..."
+        
+        # Reset window layer to normal (removes always-on-top behavior)
+        yabai -m window $window_id --layer normal 2>/dev/null
+        
+        # Also reset any sub-layer positioning
+        yabai -m window $window_id --sub-layer normal 2>/dev/null
+        
+        # Brief pause to avoid overwhelming yabai
+        sleep 0.1
+    fi
+done
+
+echo "Window layer reset complete!"
+echo "All windows should now be on the same layer (normal)"

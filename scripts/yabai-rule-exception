@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import subprocess
 import sys
 import os
 import json
@@ -28,6 +29,7 @@ def main():
         config = f.read()
 
         config_updated = config.replace(YABAI_CONFIG_MARKER, '%s\n%s' % (rule, YABAI_CONFIG_MARKER))
+        subprocess.call(rule, shell=True)
 
         f.seek(0)
         f.write(config_updated)

@@ -1,0 +1,17 @@
+#!/bin/bash
+
+
+
+# Get current display index
+current_display=$(yabai -m query --spaces --space | jq '.display')
+
+# Determine target display (switch between display 1 and 2)
+if [ $current_display -eq 1 ]; then
+    target_display=2
+else
+    target_display=1
+fi
+
+# Move current space to the other display and follow it
+yabai -m space --display $target_display
+yabai -m space --focus

@@ -2,231 +2,355 @@
 ctrl + alt + cmd - r: yabai --restart-service
 ctrl + alt + cmd - s: skhd  --restart-service
 ctrl + alt + cmd - e: yabai-rule-exception && yabai -m window --toggle float
+ctrl + alt + cmd - l: yabai-reset-layers
+ctrl + alt + cmd - p: yabai-swap-spaces
+ctrl + alt + cmd - t: yabai -m window --toggle split
 
+# Default MODE - Green Border
+::default: borders active_color=0xff4bad65 inactive_color=0x55494d64 width=8.0
+
+# Default MODE - Green Border
+::modify_layer@:   borders active_color=0xffeb8315 inactive_color=0x55494d64 width=8.0
+ctrl + cmd + shift - 0x29; modify_layer
+modify_layer< escape      ; default
+modify_layer< ctrl - 0x21 ; default
+
+
+
+# Shortcut Chords, from easiest to hardest
+# ctrl         - Conflicts with Terminal
+# ctrl         - Conflicts with Terminal
+# cmd + shift  - Conflict with some Mac OS apps 
+# ctrl + cmd
+# alt + shift  - Conflicts with Polish keyboard
+# ctrl + alt
+# alt + cmd
+# ctrl + alt + cmd
+
+
+# spaces -> num + letter
+
+# cmd + alt
+# cmd + alt + shitft
+
+# window nav, space jump:           hjkl, num + letter    -> cmd + alt
+# window move, window move space:   hjkl, num + letters   -> cmd + alt + shift
+# space navigation:                 hjkl + num + letters  -> ctrl + alt + cmd
+# window split: hjkl                           -> 
+# display navigation: hjkl                     -> 
+#
+# Current shortucts
+# ctrl
+# ctrl + shift
+#
+# ctrl + alt
+# ctrl + alt + cmd
+# ctrl + alt + cmd + shift
+# ctrl + alt + shift
+#
+# ctrl + cmd
+# ctrl + cmd + shift
+#
+
+# Modifier Combo Meaning...
+# ------------------------------------------------------------
+# ctrl + cmd -> Navigate
+# ctrl + alt -> Move and Modify
+# alt + cmd -> Split
+# ------------------------------------------------------------
 
 
 # ============================================================================ #
 # Windows - Navigation
 # ============================================================================ #
-ctrl - h:    yabai -m window --focus west || ((yabai -m display --focus prev || yabai -m display --focus last) && yabai -m window --focus last)
-ctrl - left: yabai -m window --focus west || ((yabai -m display --focus prev || yabai -m display --focus last) && yabai -m window --focus last)
+ctrl + cmd - h:      yabai-cmds window-focus-left
+ctrl + cmd - left:   yabai-cmds window-focus-left
+modify_layer< h:     yabai-cmds window-focus-left
+modify_layer< left:  yabai-cmds window-focus-left
 
-ctrl - j:    yabai -m window --focus south
-ctrl - down: yabai -m window --focus south
+ctrl + cmd - j:      yabai-cmds window-focus-down
+ctrl + cmd - down:   yabai-cmds window-focus-down
+modify_layer< j:     yabai-cmds window-focus-down
+modify_layer< down:  yabai-cmds window-focus-down
 
-ctrl - k:  yabai -m window --focus north
-ctrl - up: yabai -m window --focus north
+ctrl + cmd - k:      yabai-cmds window-focus-up
+ctrl + cmd - up:     yabai-cmds window-focus-up
+modify_layer< k:     yabai-cmds window-focus-up
+modify_layer< up:    yabai-cmds window-focus-up
 
-ctrl - l:     yabai -m window --focus east || ((yabai -m display --focus next || yabai -m display --focus first) && yabai -m window --focus first)
-ctrl - right: yabai -m window --focus east || ((yabai -m display --focus next || yabai -m display --focus first) && yabai -m window --focus first)
+ctrl + cmd - l:      yabai-cmds window-focus-right
+ctrl + cmd - right:  yabai-cmds window-focus-right
+modify_layer< l:     yabai-cmds window-focus-right
+modify_layer< right: yabai-cmds window-focus-right
 
 #ctrl + tab: yabai -m window --focus last
 
 # ============================================================================ #
 # Windows - Swap
 # ============================================================================ #
-ctrl + shift - h:    WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap west  || $((yabai -m window --display west && yabai -m display --focus west && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display last && yabai -m display --focus last && yabai -m window --focus ${WIN_ID}))
-ctrl + shift - left: WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap west  || $((yabai -m window --display west && yabai -m display --focus west && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display last && yabai -m display --focus last && yabai -m window --focus ${WIN_ID}))
+ctrl + alt - h:             yabai-cmds window-move-left
+ctrl + alt - left:          yabai-cmds window-move-left
+modify_layer< ctrl - h:     yabai-cmds window-move-left
+modify_layer< ctrl - left:  yabai-cmds window-move-left
 
-ctrl + shift - j:    yabai -m window --swap south
-ctrl + shift - down: yabai -m window --swap south
+ctrl + alt - j:             yabai-cmds window-move-down
+ctrl + alt - down:          yabai-cmds window-move-down
+modify_layer< ctrl - j:     yabai-cmds window-move-down
+modify_layer< ctrl - down:  yabai-cmds window-move-down
 
-ctrl + shift - k:  yabai -m window --swap north
-ctrl + shift - up: yabai -m window --swap north
+ctrl + alt - k:             yabai-cmds window-move-up
+ctrl + alt - up:            yabai-cmds window-move-up
+modify_layer< ctrl - k:     yabai-cmds window-move-up
+modify_layer< ctrl - up:    yabai-cmds window-move-up
 
-ctrl + shift - l:    WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap east  || $((yabai -m window --display east && yabai -m display --focus east && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display first && yabai -m display --focus first && yabai -m window --focus ${WIN_ID}))
-ctrl + shift - right: WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --swap east  || $((yabai -m window --display east && yabai -m display --focus east && yabai -m window --focus ${WIN_ID}) || (yabai -m window --display first && yabai -m display --focus first && yabai -m window --focus ${WIN_ID}))
-
+ctrl + alt - l:             yabai-cmds window-move-right
+ctrl + alt - right:         yabai-cmds window-move-right
+modify_layer< ctrl - l:     yabai-cmds window-move-right
+modify_layer< ctrl - right: yabai-cmds window-move-right
 
 
 # ============================================================================ #
-# Windows - Move and Split
+# Windows - Split
 # ============================================================================ #
-ctrl + alt - h:    yabai -m window --warp west
-ctrl + alt - left: yabai -m window --warp west
+alt + cmd - h:     yabai-cmds window-split-left
+alt + cmd - left:  yabai-cmds window-split-left
+modify_layer< cmd - h:     yabai-cmds window-split-left
+modify_layer< cmd - left:  yabai-cmds window-split-left
 
-ctrl + alt - j:    yabai -m window --warp south
-ctrl + alt - down: yabai -m window --warp south
+alt + cmd - j:     yabai-cmds window-split-down
+alt + cmd - down:  yabai-cmds window-split-down
+modify_layer< cmd - j:     yabai-cmds window-split-down
+modify_layer< cmd - down:  yabai-cmds window-split-down
 
-ctrl + alt - k:    yabai -m window --warp north
-ctrl + alt - up:   yabai -m window --warp north
+alt + cmd - k:     yabai-cmds window-split-up
+alt + cmd - up:    yabai-cmds window-split-up
+modify_layer< cmd - k:     yabai-cmds window-split-up
+modify_layer< cmd - up:    yabai-cmds window-split-up
 
-ctrl + alt - l:     yabai -m window --warp east
-ctrl + alt - right: yabai -m window --warp east
+alt + cmd - l:     yabai-cmds window-split-right
+alt + cmd - right: yabai-cmds window-split-right
+modify_layer< cmd - l:     yabai-cmds window-split-right
+modify_layer< cmd - right: yabai-cmds window-split-right
 
 # ============================================================================ #
 # Window - Resize
 # ============================================================================ #
-ctrl + alt + shift - h:    yabai -m window west  --resize right:-40:0 2> /dev/null || yabai -m window --resize right:-40:0
-ctrl + alt + shift - left: yabai -m window west  --resize right:-40:0 2> /dev/null || yabai -m window --resize right:-40:0
+ctrl + cmd - 0x1B:          yabai-cmds window-grow-left       # ctrl + cmd - (minus)
+modify_layer< shift - h:    yabai-cmds window-grow-left
+modify_layer< shift - left: yabai-cmds window-grow-left
 
-ctrl + alt + shift - j:    yabai -m window north --resize bottom:0:40 2> /dev/null || yabai -m window --resize bottom:0:40
-ctrl + alt + shift - down: yabai -m window north --resize bottom:0:40 2> /dev/null || yabai -m window --resize bottom:0:40
+modify_layer< shift - j:    yabai-cmds window-grow-down
+modify_layer< shift - down: yabai-cmds window-grow-down
 
-ctrl + alt + shift - k: yabai -m window south --resize top:0:-40   2> /dev/null || yabai -m window --resize top:0:-40
-ctrl + alt + shift - up: yabai -m window south --resize top:0:-40   2> /dev/null || yabai -m window --resize top:0:-40
+modify_layer< shift - k:  yabai-cmds window-grow-up
+modify_layer< shift - up: yabai-cmds window-grow-up
 
-ctrl + alt + shift - l:     yabai -m window east  --resize left:40:0   2> /dev/null || yabai -m window --resize left:40:0
-ctrl + alt + shift - right: yabai -m window east  --resize left:40:0   2> /dev/null || yabai -m window --resize left:40:0
-
+ctrl + cmd - 0x18:           yabai-cmds window-grow-right      # ctrl + cmd - (minus)
+modify_layer< shift - l:     yabai-cmds window-grow-right
+modify_layer< shift - right: yabai-cmds window-grow-right
 
 
 # ============================================================================ #
 # Windows - Fullscreen
 # ============================================================================ #
-ctrl + alt - space: yabai -m window --toggle float 
-ctrl + cmd - space: yabai -m window --toggle zoom-fullscreen
+ctrl + alt - space: yabai-cmds window-layout-float
+ctrl + cmd - space: yabai-cmds window-layout-fullscreen
 
-ctrl + cmd - p: yabai -m window --toggle sticky --toggle pip --toggle border
-#ctrl + cmd - p: yabai -m window --toggle sticky;\
-#               yabai -m window --toggle border; \
-#               yabai -m window --grid 4:4:4:4:0:0
 
+ctrl - space:         yabai-cmds window-float-fullscreen
+ctrl + shift - space: yabai-cmds space-toggle-layout
 
 
 
 # ============================================================================ #
 # Spaces - Navigation (current display)
 # ============================================================================ #
-ctrl + cmd - h:     if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then yabai -m space --focus prev; fi
-ctrl + cmd - left:     if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then yabai -m space --focus prev; fi
+ctrl + cmd + shift - h:     yabai-cmds space-focus-left
+ctrl + cmd + shift - left:  yabai-cmds space-focus-left
 
-ctrl + cmd - l:     if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then yabai -m space --focus next; fi
-ctrl + cmd - right:     if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then yabai -m space --focus next; fi
+ctrl + cmd + shift - l:     yabai-cmds space-focus-right
+ctrl + cmd + shift - right: yabai-cmds space-focus-right
 
-ctrl + cmd - tab: yabai -m space --focus recent
+ctrl + cmd - tab: yabai-cmds space-focus-last
+alt        - tab: yabai-cmds space-focus-last
 
 # ============================================================================ #
 # Space - Switch
 # ============================================================================ #
-# Broswer Worksapce
-ctrl - 1 : yabai -m space --focus 1
-ctrl - b : yabai -m space --focus 1
-# Terminal Worksapce
-ctrl - 2 : yabai -m space --focus 2
-ctrl - t : yabai -m space --focus 2
-# Notes Worksapce
-ctrl - 3 : yabai -m space --focus 3
-ctrl - q : yabai -m space --focus 3
-# Other Worksapce
-ctrl - 4 : yabai -m space --focus 4
-ctrl - o : yabai -m space --focus 4
-# Flaot Worksapce
-ctrl - 5 : yabai -m space --focus 5
-ctrl - f : yabai -m space --focus 5
+# Broswer Workspace
+alt        - 1: yabai-cmds space-focus 1
+ctrl + cmd - 1: yabai-cmds space-focus 1
+ctrl + cmd - b: yabai-cmds space-focus 1
+#alt        - b: yabai-cmds space-focus 1
 
-ctrl - 6 : yabai -m space --focus 6
-# Messaging Worksapce
-ctrl - 7 : yabai -m space --focus 7
-ctrl - m : yabai -m space --focus 7
-# Messaging Worksapce
-ctrl - 8 : yabai -m space --focus 8
-ctrl - s : yabai -m space --focus 8
+# Terminal Workspace
+alt        - 2: yabai-cmds space-focus 2
+ctrl + cmd - 2: yabai-cmds space-focus 2
+ctrl + cmd - t: yabai-cmds space-focus 2
+#alt        - t: yabai-cmds space-focus 2
 
-ctrl - 9 : yabai -m space --focus 9
-ctrl - 0 : yabai -m space --focus 10
+# Notes Workspace
+alt        - 3: yabai-cmds space-focus 3
+ctrl + cmd - 3: yabai-cmds space-focus 3
+ctrl + cmd - q: yabai-cmds space-focus 3
+#atl        - q: yabai-cmds space-focus 3
 
+# Other Workspace
+alt        - 4: yabai-cmds space-focus 4
+ctrl + cmd - 4: yabai-cmds space-focus 4
+ctrl + cmd - o: yabai-cmds space-focus 4
+
+# Float Workspace
+alt        - 5: yabai-cmds space-focus 5
+ctrl + cmd - 5: yabai-cmds space-focus 5
+ctrl + cmd - f: yabai-cmds space-focus 5
+alt        - f: yabai-cmds space-focus 5
+
+# Email Workspace
+alt        - 6: yabai-cmds space-focus 6
+ctrl + cmd - 6: yabai-cmds space-focus 6
+ctrl + cmd - e: yabai-cmds space-focus 6
+
+# Messaging Workspace
+alt        - 7: yabai-cmds space-focus 7
+ctrl + cmd - 7: yabai-cmds space-focus 7
+ctrl + cmd - m: yabai-cmds space-focus 7
+#alt        - m: yabai-cmds space-focus 7
+
+# SMS Workspace
+alt        - 8: yabai-cmds space-focus 8
+ctrl + cmd - 8: yabai-cmds space-focus 8
+ctrl + cmd - s: yabai-cmds space-focus 8
+
+# Calendar Workspace
+alt        - 9: yabai-cmds space-focus 9
+ctrl + cmd - 9: yabai-cmds space-focus 9
+ctrl + cmd - c: yabai-cmds space-focus 9
+
+# ?? Workspace
+alt        - 0: yabai-cmds space-focus 10
+ctrl + cmd - 0: yabai-cmds space-focus 10
 
 
 
 # ============================================================================ #
 # Display - Navigation
 # ============================================================================ #
-ctrl + alt + cmd - h:    yabai -m display --focus prev || yabai -m display --focus last
-ctrl + alt + cmd - left: yabai -m display --focus prev || yabai -m display --focus last
+ctrl + alt + cmd - h:    yabai-cmds display-focus-left
+ctrl + alt + cmd - left: yabai-cmds display-focus-left
 
-ctrl + alt + cmd - l:     yabai -m display --focus next || yabai -m display --focus first
-ctrl + alt + cmd - right: yabai -m display --focus next || yabai -m display --focus first
-
-
+ctrl + alt + cmd - l:     yabai-cmds display-focus-right
+ctrl + alt + cmd - right: yabai-cmds display-focus-right
 
 # Move window between displays
-ctrl + alt + cmd + shift - h: yabai -m window --dispaly prev; yabai -m display --focus prev
-ctrl + alt + cmd + shift - l: yabai -m window --display next; yabai -m display --focus next
+ctrl + alt + cmd + shift - h: yabai-cmds window-move-display-left
+ctrl + alt + cmd + shift - l: yabai-cmds window-move-display-right
 
-#Move window between space on current display
-shift + ctrl + cmd - h: if [[ $(yabai -m query --spaces --display | jq '.[0]."has-focus"') == "false" ]]; then WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --space prev; yabai -m space --focus prev; yabai -m window --focus ${WIN_ID}; fi
-shift + ctrl + cmd - l: if [[ $(yabai -m query --spaces --display | jq '.[-1]."has-focus"') == "false" ]]; then  WIN_ID=$(yabai -m query --windows | jq 'map(select(."has-focus"))[0].id'); yabai -m window --space next; yabai -m space --focus next; yabai -m window --focus ${WIN_ID}; fi
+#Move window between spaces on current display
+ctrl + alt + shift - h: yabai-cmds window-move-focus-space-left
+ctrl + alt + shift - l: yabai-cmds window-move-focus-space-right
 
 # ============================================================================ #
 # Window - Move (and switch to a space)
 # ============================================================================ #
-# Just move
-# Browser Worksapce
-ctrl + shift - 1 : yabai -m window --space  1
-ctrl + shift - b : yabai -m window --space  1
-# Terminal Worksapce
-ctrl + shift - 2 : yabai -m window --space  2
-ctrl + shift - t : yabai -m window --space  2
-# Notes Worksapce
-ctrl + shift - 3 : yabai -m window --space  3
-ctrl + shift - q : yabai -m window --space  3
-# Other Worksapce
-ctrl + shift - 4 : yabai -m window --space  4
-ctrl + shift - o : yabai -m window --space  4
-# Float Worksapce
-ctrl + shift - 5 : yabai -m window --space  5
-ctrl + shift - f : yabai -m window --space  5
+# Browser Workspace
+ctrl + alt - 1:         yabai-cmds window-move-space 1
+ctrl + alt - b:         yabai-cmds window-move-space 1
+modify_layer< ctrl - 1: yabai-cmds window-move-space 1
+modify_layer< ctrl - b: yabai-cmds window-move-space 1
 
-ctrl + shift - 6 : yabai -m window --space  6
-# Messaging Worksapce
-ctrl + shift - 7 : yabai -m window --space  7
-ctrl + shift - m : yabai -m window --space  7
-# SMS Worksapce
-ctrl + shift - 8 : yabai -m window --space  8
-ctrl + shift - s : yabai -m window --space  8
+# Terminal Workspace
+ctrl + alt - 2:         yabai-cmds window-move-space 2
+ctrl + alt - t:         yabai-cmds window-move-space 2
+modify_layer< ctrl - 2: yabai-cmds window-move-space 2
+modify_layer< ctrl - t: yabai-cmds window-move-space 2
 
-ctrl + shift - 9 : yabai -m window --space  9
-ctrl + shift - 0 : yabai -m window --space  10
+# Notes Workspace
+ctrl + alt - 3:         yabai-cmds window-move-space 3
+ctrl + alt - q:         yabai-cmds window-move-space 3
+modify_layer< ctrl - 3: yabai-cmds window-move-space 3
+modify_layer< ctrl - q: yabai-cmds window-move-space 3
 
-# Move and refocus
-# Browser Worksapce
-ctrl + cmd + shift - 1 : yabai -m window --space  1; yabai -m space --focus 1
-ctrl + cmd + shift - b : yabai -m window --space  1; yabai -m space --focus 1
-# Terminal Worksapce
-ctrl + cmd + shift - 2 : yabai -m window --space  2; yabai -m space --focus 2
-ctrl + cmd + shift - t : yabai -m window --space  2; yabai -m space --focus 2
-# Notes Worksapce
-ctrl + cmd + shift - 3 : yabai -m window --space  3; yabai -m space --focus 3
-ctrl + cmd + shift - q : yabai -m window --space  3; yabai -m space --focus 3
-# Other Worksapce
-ctrl + cmd + shift - 4 : yabai -m window --space  4; yabai -m space --focus 4
-ctrl + cmd + shift - o : yabai -m window --space  4; yabai -m space --focus 4
+# Other Workspace
+ctrl + alt - 4:         yabai-cmds window-move-space 4
+ctrl + alt - o:         yabai-cmds window-move-space 4
+modify_layer< ctrl - 4: yabai-cmds window-move-space 4
+modify_layer< ctrl - o: yabai-cmds window-move-space 4
 
-# Flaot Worksapce
-ctrl + cmd + shift - 5 : yabai -m window --space  5; yabai -m space --focus 5
-ctrl + cmd + shift - f : yabai -m window --space  5; yabai -m space --focus 5
+# Float Workspace
+ctrl + alt - 5:         yabai-cmds window-move-space 5
+ctrl + alt - f:         yabai-cmds window-move-space 5
+modify_layer< ctrl - 5: yabai-cmds window-move-space 5
+modify_layer< ctrl - f: yabai-cmds window-move-space 5
 
-ctrl + cmd + shift - 6 : yabai -m window --space  6; yabai -m space --focus 6
-# Messaging Worksapce
-ctrl + cmd + shift - 7 : yabai -m window --space  7; yabai -m space --focus 7
-ctrl + cmd + shift - m : yabai -m window --space  7; yabai -m space --focus 7
-# SMS Worksapce
-ctrl + cmd + shift - 8 : yabai -m window --space  8; yabai -m space --focus 8
-ctrl + cmd + shift - s : yabai -m window --space  8; yabai -m space --focus 8
+# Email Workspace
+ctrl + alt - 6:         yabai -m window --space  6
+ctrl + alt - e:         yabai -m window --space  6
+modify_layer< ctrl - 6: yabai -m window --space  6
+modify_layer< ctrl - e: yabai -m window --space  6
 
-ctrl + cmd + shift - 9 : yabai -m window --space  9; yabai -m space --focus 9
-ctrl + cmd + shift - 0 : yabai -m window --space  10; yabai -m space --focus 10
+# Messaging Workspace
+ctrl + alt - 7:         yabai-cmds window-move-space 7
+ctrl + alt - m:         yabai-cmds window-move-space 7
+modify_layer< ctrl - 7: yabai-cmds window-move-space 7
+modify_layer< ctrl - m: yabai-cmds window-move-space 7
+
+# SMS Workspace
+ctrl + alt - 8:         yabai-cmds window-move-space 8
+ctrl + alt - s:         yabai-cmds window-move-space 8
+modify_layer< ctrl - 8: yabai-cmds window-move-space 8
+modify_layer< ctrl - s: yabai-cmds window-move-space 8
+
+# Calendar Workspace
+ctrl + alt - 9:         yabai-cmds window-move-space 9
+ctrl + alt - c:         yabai-cmds window-move-space 9
+modify_layer< ctrl - 9: yabai-cmds window-move-space 9
+modify_layer< ctrl - c: yabai-cmds window-move-space 9
+
+# ?? Workspace
+ctrl + alt - 0:         yabai-cmds window-move-space 10
+modify_layer< ctrl - 0: yabai-cmds window-move-space 10
+
+# ============================================================================ #
+# Window - Move (and switch to a space)
+# ============================================================================ #
+# Browser Workspace
+ctrl + alt + shift - 1: yabai-cmds window-move-focus-space 1
+ctrl + alt + shift - b: yabai-cmds window-move-focus-space 1
+
+# Terminal Workspace
+ctrl + alt + shift - 2: yabai-cmds window-move-focus-space 2
+ctrl + alt + shift - t: yabai-cmds window-move-focus-space 2
+
+# Notes Workspace
+ctrl + alt + shift - 3: yabai-cmds window-move-focus-space 3
+ctrl + alt + shift - q: yabai-cmds window-move-focus-space 3
+
+# Other Workspace
+ctrl + alt + shift - 4: yabai-cmds window-move-focus-space 4
+ctrl + alt + shift - o: yabai-cmds window-move-focus-space 4
+
+# Flaot Workspace
+ctrl + alt + shift - 5: yabai-cmds window-move-focus-space 5
+ctrl + alt + shift - f: yabai-cmds window-move-focus-space 5
+
+# Email Workspace
+ctrl + alt + shift - 6: yabai-cmds window-move-focus-space 6
+ctrl + alt + shift - e: yabai-cmds window-move-focus-space 6
+
+# Messaging Workspace
+ctrl + alt + shift - 7: yabai-cmds window-move-focus-space 7
+ctrl + alt + shift - m: yabai-cmds window-move-focus-space 7
+
+# SMS Workspace
+ctrl + alt + shift - 8: yabai-cmds window-move-focus-space 8
+ctrl + alt + shift - s: yabai-cmds window-move-focus-space 8
+
+# Calendar Workspace
+ctrl + alt + shift - 9: yabai-cmds window-move-focus-space 9
+ctrl + alt + shift - c: yabai-cmds window-move-focus-space 9
+
+# ?? Workspace
+ctrl + alt + shift - 0: yabai-cmds window-move-focus-space 10
 
 
-
-ctrl + alt + cmd - space: yabai -m window --toggle float --grid 1:4:1:2:2:1
-# ctrl - space: yabai -m window --toggle float --grid 1:4:1:2:2:1
-# <rows>:<cols>:<start-x>:<start-y>:<width>:<height>
-ctrl - space: yabai -m window --toggle float --grid 300:300:1:1:298:298
-
-# Application Shortcuts
-ctrl + shift - space : yabai -m space --layout "$(yabai -m query --spaces --space | jq -r 'if .type == "bsp" then "stack" else "bsp" end')"
-
-
-#ctrl + cmd + option - m: osascript -e 'tell application "Microsoft Teams" to keystroke "m" using {command down, shift down}'
-
-#cmd + fn - f : open ~
-#cmd + fn - t : open -na /Applications/Alacritty.app
-#cmd + fn - s : open "x-apple.systempreferences:"
-#cmd + fn - a : open -a "About This Mac"
-#cmd + fn - c : open -na /Applications/Google\ Chrome.app
-#cmd + fn - v : open -na /Applications/Visual\ Studio\ Code.app
-#cmd + fn - l : open -na /Applications/Slack.app
-#cmd + fn - m : open -na /Applications/Spotify.app
-#cmd + fn - g : open -na /Applications/Signal.app
