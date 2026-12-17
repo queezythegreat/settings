@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+#
+# yabai-arrange-spaces - put the named spaces back on the right displays.
+#
+# macOS piles every space onto the built-in display when the monitor is unplugged and
+# does not put them back when it returns. This script names the spaces (see yabai-spaces),
+# keeps exactly that many, moves the first EXTERNAL_COUNT to the widest display and the
+# rest to the narrowest one, orders them, removes empty extras and re-applies yabai rules
+# so apps return to their spaces. Names survive a yabai restart (same boot) via a state file.
+#
+#   yabai-arrange-spaces             arrange now
+#   yabai-arrange-spaces --debounce  wait until display events settle, then arrange
+#   yabai-arrange-spaces --dry-run   print what would change, change nothing
+#
+# Log: ~/.cache/yabai-spaces/arrange.log
+
+source "$HOME/.scripts/yabai-spaces"
+
+STATE_DIR="$HOME/.cache/yabai-spaces"
+LABEL_FILE="$STATE_DIR/labels"
+LOG="$STATE_DIR/arrange.log"
+LOCK="$STATE_DIR/lock"
+TOKEN="$STATE_DIR/token"
+mkdir -p "$STATE_DIR"
+
+DRY=false
+DEBOUNCE=false
+for arg in "$@"; do
+    case $arg in
+        --dry-run)  DRY=true ;;
+        --debounce) DEBOUNCE=true ;;
+        *) echo "usage: $0 [--dry-run] [--debounce]" >&2; exit 2 ;;
+    esac
+done
+
+log() {
+    local line="$(date '+%F %T') $*"
+    $DRY && echo "$line" || echo "$line" >> "$LOG"
+}
+
+# Run a yabai command (or just print it on --dry-run). Failures are logged, not fatal.
+y() {
+    log "+ yabai -m $*"
+    $DRY && return 0
+    local out
+    if ! out=$(yabai -m "$@" 2>&1); then
+        log "  failed: $out"
+        return 1
+    fi
+}
+
+spaces()   { yabai -m query --spaces; }
+displays() { yabai -m query --displays; }
+
+# --- Debounce: plugging a monitor fires several events; only the last one runs. ------------
+if $DEBOUNCE; then
+    echo "$$" > "$TOKEN"
+    sleep 2
+    [[ "$(cat "$TOKEN" 2>/dev/null)" == "$$" ]] || exit 0
+fi
+
+# --- One run at a time. ---------------------------------------------------------------------
+if ! $DRY; then
+    for _ in $(seq 60); do
+        mkdir "$LOCK" 2>/dev/null && break
+        # A lock older than 2 minutes belongs to a run that died.
+        if [[ -n $(find "$LOCK" -maxdepth 0 -mmin +2 2>/dev/null) ]]; then rmdir "$LOCK"; fi
+        sleep 0.5
+    done
+    [[ -d "$LOCK" ]] || { log "could not take lock, giving up"; exit 1; }
+    trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+    # Keep the log short.
+    [[ -f "$LOG" ]] && tail -n 1000 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"
+fi
+
+# yabai may still be starting (e.g. called from yabairc right after a restart).
+for _ in $(seq 20); do yabai -m query --displays >/dev/null 2>&1 && break; sleep 0.5; done
+
+log "=== arrange ($(displays | jq length) display(s))"
+FOCUSED_WINDOW=$(yabai -m query --windows --window 2>/dev/null | jq -r '.id // empty')
+
+# --- Which display is which. Widest = external monitor, narrowest = built-in. --------------
+read -r EXT INT < <(displays | jq -r 'sort_by(.frame.w * .frame.h) | "\(.[-1].index) \(.[0].index)"')
+target_display() { # label position (0-based) -> display index
+    if (( $1 < EXTERNAL_COUNT )); then echo "$EXT"; else echo "$INT"; fi
+}
+log "external display=$EXT built-in display=$INT"
+
+# --- 1. Name the spaces. -------------------------------------------------------------------
+BOOT=$(sysctl -n kern.boottime | sed -E 's/.*sec = ([0-9]+).*/\1/')
+
+has_label()   { spaces | jq -e --arg l "$1" 'any(.[]; .label == $l)' >/dev/null; }
+label_index() { spaces | jq -r --arg l "$1" '.[] | select(.label == $l) | .index'; }
+OUR_LABELS=$(printf '%s\n' "${SPACE_LABELS[@]}" | jq -R . | jq -s -c .)
+DRY_NAMED=""
+
+# Spaces that carry none of our names, as "index id display" lines.
+unlabeled() {
+    spaces | jq -r --argjson ours "$OUR_LABELS" \
+        '.[] | select((.label as $l | $ours | index($l)) | not) | "\(.index) \(.id) \(.display)"'
+}
+
+set_label() { # space index, label
+    y space "$1" --label "$2"
+    # Keep the dry-run model in step so later decisions see the name.
+    $DRY && DRY_LABELED="$DRY_LABELED $1"
+}
+DRY_LABELED=""
+free_spaces() { # unlabeled spaces minus those named during a dry run
+    local idx id disp
+    while read -r idx id disp; do
+        [[ -z $idx ]] && continue
+        [[ " $DRY_LABELED " == *" $idx "* ]] && continue
+        echo "$idx $id $disp"
+    done < <(unlabeled)
+}
+
+# 1a. Restore names from the state file (only valid within the same boot: space ids restart).
+if [[ -f "$LABEL_FILE" && "$(head -1 "$LABEL_FILE")" == "boot $BOOT" ]]; then
+    while read -r id label; do
+        has_label "$label" && continue
+        idx=$(spaces | jq -r --argjson id "$id" '.[] | select(.id == $id and .label == "") | .index')
+        [[ -n $idx ]] && set_label "$idx" "$label"
+    done < <(tail -n +2 "$LABEL_FILE")
+fi
+
+# 1b. Name whatever is still missing: prefer the space at the matching position, then any
+#     unnamed space on the right display, then any unnamed space, else create one.
+for i in "${!SPACE_LABELS[@]}"; do
+    label=${SPACE_LABELS[$i]}
+    has_label "$label" && continue
+    $DRY && [[ " $DRY_NAMED " == *" $label "* ]] && continue
+    want=$(target_display "$i")
+    free=$(free_spaces)
+    pick=$(awk -v n=$((i + 1)) '$1 == n { print $1; exit }' <<< "$free")
+    [[ -z $pick ]] && pick=$(awk -v d="$want" '$3 == d { print $1; exit }' <<< "$free")
+    [[ -z $pick ]] && pick=$(awk 'NF { print $1; exit }' <<< "$free")
+    if [[ -z $pick ]]; then
+        y space --create "$want"
+        pick=$(spaces | jq -r --argjson d "$want" '[.[] | select(.display == $d)] | last | .index')
+        $DRY && pick="new"
+    fi
+    set_label "$pick" "$label"
+    DRY_NAMED="$DRY_NAMED $label"
+done
+
+if $DRY; then
+    log "dry run: moves and ordering depend on the names above; stopping here."
+    log "current layout:"
+    spaces | jq -r '.[] | "  space \(.index) (id \(.id), label \(.label | if . == "" then "-" else . end)) on display \(.display), \(.windows | length) window(s)"' \
+        | while read -r l; do log "$l"; done
+    exit 0
+fi
+
+# --- 2. Move each named space to its display. ----------------------------------------------
+for i in "${!SPACE_LABELS[@]}"; do
+    label=${SPACE_LABELS[$i]}
+    want=$(target_display "$i")
+    have=$(spaces | jq -r --arg l "$label" '.[] | select(.label == $l) | .display')
+    [[ -z $have || $have == "$want" ]] && continue
+    # A display cannot lose its last space; give it a spare (removed again in step 4).
+    if (( $(spaces | jq --argjson d "$have" '[.[] | select(.display == $d)] | length') <= 1 )); then
+        y space --create "$have"
+    fi
+    y space "$label" --display "$want"
+done
+
+# --- 3. Order the named spaces on each display, extras last. -------------------------------
+for disp in $(printf '%s\n' "$EXT" "$INT" | sort -u); do
+    k=0
+    for i in "${!SPACE_LABELS[@]}"; do
+        [[ $(target_display "$i") == "$disp" ]] || continue
+        label=${SPACE_LABELS[$i]}
+        slot=$(spaces | jq -r --argjson d "$disp" --argjson k "$k" \
+            '[.[] | select(.display == $d) | .index] | sort | .[$k]')
+        cur=$(label_index "$label")
+        [[ -n $cur && -n $slot && $cur != "$slot" ]] && y space "$label" --move "$slot"
+        k=$((k + 1))
+    done
+done
+
+# --- 4. Remove empty unnamed spaces (e.g. the one macOS adds to a new monitor). -------------
+while read -r idx id disp; do
+    [[ -z $id ]] && continue
+    cur=$(spaces | jq -r --argjson id "$id" '.[] | select(.id == $id) | "\(.index) \(.windows | length) \(.display)"')
+    read -r idx wins disp <<< "$cur"
+    [[ -z $idx ]] && continue
+    if (( wins > 0 )); then
+        log "keeping unnamed space $idx (id $id): it has $wins window(s)"
+        continue
+    fi
+    if (( $(spaces | jq --argjson d "$disp" '[.[] | select(.display == $d)] | length') > 1 )); then
+        y space "$idx" --destroy
+    fi
+done < <(unlabeled | sort -rn)
+
+# --- 5. Send apps back to their spaces and restore focus. ----------------------------------
+y rule --apply
+[[ -n $FOCUSED_WINDOW ]] && y window --focus "$FOCUSED_WINDOW"
+
+# --- 6. Remember which space id carries which name. ----------------------------------------
+{
+    echo "boot $BOOT"
+    spaces | jq -r --argjson ours "$OUR_LABELS" \
+        '.[] | select(.label as $l | $ours | index($l)) | "\(.id) \(.label)"'
+} > "$LABEL_FILE"
+
+log "done: $(spaces | jq -r '[.[] | "\(.label)@\(.display)"] | join(" ")')"

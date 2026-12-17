@@ -15,24 +15,35 @@ yabai -m config window_gap     25
 
 yabai -m config window_opacity on
 yabai -m config active_window_opacity 1.0
-yabai -m config normal_window_opacity 0.95
+#yabai -m config normal_window_opacity 0.95
+yabai -m config normal_window_opacity 1.0
 
 yabai -m config auto_balance off
-yabai -m config split_ratio 0.6
+yabai -m config split_ratio 0.5
 
 yabai -m config focus_follows_mouse off
 yabai -m config mouse_follows_focus off
 
 
-yabai -m config --space 5 layout float
+# Named spaces (list in ~/.scripts/yabai-spaces): 1-5 on the 21:9 monitor, 6-10 on the
+# built-in display. Name and arrange them now (rules below need the names to exist), and
+# again whenever a display comes or goes, so macOS shuffling spaces around is undone.
+"$HOME/.scripts/yabai-arrange-spaces"
+for event in display_added display_removed display_moved system_woke; do
+  yabai -m signal --add label="arrange_spaces_$event" event="$event" \
+    action="$HOME/.scripts/yabai-arrange-spaces --debounce"
+done
 
-# Social
-yabai -m rule --add app="^(Mail)$" space=6
-yabai -m rule --add app="^(Microsoft Teams)$" space=7
-yabai -m rule --add app="^(Microsoft Teams)$" title!="^(Activity|Chat|Teams and Channels|Calendar|Calls|OneDrive|Planner|Calamari) " manage=off
-yabai -m rule --add app="^(Messages)$" space=8
-yabai -m rule --add app="^(Fantastical)$" space=9
-yabai -m rule --add app="^(Music)$" space=9
+yabai -m config --space float layout float
+
+# Social (rules use space names, not numbers, so they survive display changes)
+yabai -m rule --add app="^(Mail)$" space=mail
+yabai -m rule --add app="^(Microsoft Teams|MSTeams)$" space=teams
+yabai -m rule --add app="^(Microsoft Teams|MSTeams)$" title!="^(Activity|Chat|Teams and Channels|Calendar|Calls|OneDrive|Planner|Calamari) " manage=off
+yabai -m rule --add app="^(Messages)$" space=messages
+yabai -m rule --add app="^(Fantastical)$" space=calendar
+yabai -m rule --add app="^(Music)$" space=calendar
+yabai -m rule --add app="^(Slack)$" space=misc
 
 # Web browsers
 # yabai -m rule --add app="^Google Chrome|Firefox|Safari$" space=6
@@ -65,6 +76,22 @@ yabai -m rule --add app="^IntelliJ IDEA$" title="^Settings$" manage=off grid=5:4
 
 yabai -m rule --add app="^iTerm2$" title="^nvim ~/.skhdrc$" manage=off
 yabai -m rule --add app="^kitty$" title="^~$" manage=off
+yabai -m rule --add app="^Homerow$" title="^$" manage=off
+yabai -m rule --add app="^Mail$" title="^Rules$" manage=off
+yabai -m rule --add app="^Mail$" title="^Signatures$" manage=off
+yabai -m rule --add app="^Mail$" title="^Composing$" manage=off
+yabai -m rule --add app="^Mail$" title="^Faktury z 05.2025$" manage=off
+yabai -m rule --add app="^IntelliJ IDEA$" title="^Project Structure$" manage=off
+yabai -m rule --add app="^IntelliJ IDEA$" title="^Add Python Interpreter$" manage=off
+yabai -m rule --add app="^IntelliJ IDEA$" title="^Select Python Interpreter$" manage=off
+yabai -m rule --add app="^IntelliJ IDEA$" title="^Add File to Git$" manage=off
+yabai -m rule --add app="^Fantastical$" title="^Flexibits Account$" manage=off
+yabai -m rule --add app="^Capture One$" title="^Appearance$" manage=off
+yabai -m rule --add app="^Capture One$" title="^Image$" manage=off
+yabai -m rule --add app="^Capture One$" title="^General$" manage=off
+yabai -m rule --add app="^Capture One$" title="^Edit Keyboard Shortcuts$" manage=off
+yabai -m rule --add app="^Capture One$" title="^Exposure$" manage=off
+yabai -m rule --add app="^Mail$" title="^Accounts$" manage=off
 # CUSTOM RULES ABOVE
 
 # Apply all defined rules on currently open windows

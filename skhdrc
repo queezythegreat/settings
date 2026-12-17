@@ -284,10 +284,10 @@ modify_layer< ctrl - 5: yabai-cmds window-move-space 5
 modify_layer< ctrl - f: yabai-cmds window-move-space 5
 
 # Email Workspace
-ctrl + alt - 6:         yabai -m window --space  6
-ctrl + alt - e:         yabai -m window --space  6
-modify_layer< ctrl - 6: yabai -m window --space  6
-modify_layer< ctrl - e: yabai -m window --space  6
+ctrl + alt - 6:         yabai-cmds window-move-space 6
+ctrl + alt - e:         yabai-cmds window-move-space 6
+modify_layer< ctrl - 6: yabai-cmds window-move-space 6
+modify_layer< ctrl - e: yabai-cmds window-move-space 6
 
 # Messaging Workspace
 ctrl + alt - 7:         yabai-cmds window-move-space 7

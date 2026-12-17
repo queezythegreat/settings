@@ -1,0 +1,18 @@
+# Named yabai spaces, shared by yabai-arrange-spaces and yabai-cmds (sourced, not run).
+#
+# Shortcut number n means SPACE_LABELS[n-1]. The first EXTERNAL_COUNT spaces live on the
+# widest display (the 21:9 monitor), the rest on the built-in one. With only the built-in
+# display connected, all of them live there.
+
+SPACE_LABELS=(browser terminal notes other float mail teams messages calendar misc)
+EXTERNAL_COUNT=5
+
+# Space number -> label; anything else (prev, next, recent, a label...) passes through.
+space_label() {
+    local n=$1
+    if [[ $n =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#SPACE_LABELS[@]} )); then
+        echo "${SPACE_LABELS[n-1]}"
+    else
+        echo "$n"
+    fi
+}
